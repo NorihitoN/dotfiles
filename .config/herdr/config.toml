@@ -19,11 +19,9 @@ name = "catppuccin"
 
 # Override individual color tokens on top of the base theme.
 # Accepts: hex (#rrggbb), named colors, rgb(r,g,b), or panel_bg = "reset"
-# [theme.custom]
-# panel_bg = "reset"
-# accent = "#f5c2e7"
-# red = "#ff6188"
-# green = "#a6e3a1"
+[theme.custom]
+surface_dim = "#2a3a5a"
+overlay0 = "#c8cdd8"
 
 [terminal]
 # Executable used for new interactive panes.
@@ -72,9 +70,9 @@ prefix = "ctrl+q"
 # close_workspace = "prefix+shift+d"
 # previous_workspace = "" # optional, unset by default
 # next_workspace = ""     # optional, unset by default
-# previous_agent = ""     # optional, unset by default
-# next_agent = ""         # optional, unset by default
-# focus_agent = ""        # optional indexed binding, e.g. "prefix+alt+1..9"
+previous_agent = "ctrl+shift+left"
+next_agent = "ctrl+shift+right"
+focus_agent = "prefix+1..9"
 # remote_image_paste = "ctrl+v" # only active in herdr --remote; empty disables raw-key image paste
 
 # タブ操作（tmux: prefix+c / prefix+p / prefix+n / Shift+Left/Right）
@@ -82,7 +80,7 @@ new_tab = "prefix+c"
 # rename_tab = "prefix+shift+t"
 previous_tab = "shift+left"
 next_tab = "shift+right"
-switch_tab = "prefix+1..9"
+switch_tab = ""
 # switch_workspace = ""   # optional indexed binding, e.g. "prefix+shift+1..9"
 # close_tab = "prefix+shift+x"
 # rename_pane = "prefix+shift+p"
@@ -204,24 +202,25 @@ height = "80%"
 # Agent panel ordering: "spaces" (grouped by space) or "priority" (attention queue).
 # agent_panel_sort = "spaces"
 
+# Accent color for highlights, borders, and navigation UI.
+# tmux の colour2 (アクティブタブ) に合わせて緑系に
+accent = "cyan"
+
+# Agent panel ordering
+agent_panel_sort = "spaces"
+
 # Expanded agent rows. Built-ins are state_icon, state_text, workspace, tab, pane, agent,
 # terminal_title, and terminal_title_stripped.
-# [ui.sidebar.agents]
-# row_gap = 0
-# rows = [["state_icon", "workspace", "tab"], ["agent"]]
-# [ui.sidebar.agents.rows_by_agent]
-# claude = [["state_icon", "workspace", "tab"], ["terminal_title_stripped"], ["agent"]]
+[ui.sidebar.agents]
+row_gap = 0
+rows = [["state_icon", "workspace", "tab"], ["agent"]]
+[ui.sidebar.agents.rows_by_agent]
+claude = [["state_icon", "terminal_title_stripped", "tab"], ["agent"]]
 
 # Expanded space rows.
 # [ui.sidebar.spaces]
 # row_gap = 0
 # rows = [["state_icon", "workspace"], ["branch", "git_status"]]
-
-# Accent color for highlights, borders, and navigation UI.
-# tmux の colour2 (アクティブタブ) に合わせて緑系に
-accent = "green"
-
-# Background notification popup delivery
 [ui.toast]
 delivery = "herdr"
 # delay_seconds = 1
