@@ -76,9 +76,9 @@ bash <(curl -fsSL https://raw.githubusercontent.com/NorihitoN/dotfiles/main/setu
 ```
 
 インストール内容:
-- CLI ツール: `neovim`, `tmux`, `herdr`, `lazygit`, `bat`, `eza`, `fd`, `ripgrep`, `fzf`, `procs`, `git-delta`, `gh`, `ghq`, `starship`, `zoxide`, `atuin`, `lazydocker`, `trash-cli`
+- CLI ツール: `neovim`, `tmux`, `herdr`, `lazygit`, `bat`, `eza`, `fd`, `ripgrep`, `fzf`, `procs`, `git-delta`, `gh`, `ghq`, `starship`, `zoxide`, `atuin`, `lazydocker`, `trash-cli`, `crit`
 - Docker Engine
-- 言語マネージャー: `rustup` / `uv` / `ghcup` / `nvm` / `coursier` / `openjdk`
+- 言語マネージャー: `rustup` / `uv` / `ghcup` / `nvm` / `coursier` / `openjdk` / `elixir`
 - Oh My Zsh + `zsh-autosuggestions` / `zsh-syntax-highlighting` / `zsh-abbr`
 
 **2. dotfiles をセットアップ**
