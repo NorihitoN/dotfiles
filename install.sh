@@ -14,7 +14,7 @@ echo "==> Setting up dotfiles..."
 if [ -d "$DOTFILES_DIR" ]; then
   echo "==> $DOTFILES_DIR already exists. Fetching latest..."
   git --git-dir="$DOTFILES_DIR" fetch origin main
-  git --git-dir="$DOTFILES_DIR" reset FETCH_HEAD
+  git --git-dir="$DOTFILES_DIR" update-ref HEAD FETCH_HEAD
 else
   echo "==> Cloning bare repository..."
   git clone --bare "$DOTFILES_REPO" "$DOTFILES_DIR"
