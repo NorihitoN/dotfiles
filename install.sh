@@ -10,15 +10,15 @@ BACKUP_DIR="$HOME/.dotfiles-backup/$(date +%Y%m%d_%H%M%S)"
 
 echo "==> Setting up dotfiles..."
 
-# Check if already initialized
+# Clone or fetch bare repository
 if [ -d "$DOTFILES_DIR" ]; then
-  echo "Error: $DOTFILES_DIR already exists. Aborting."
-  exit 1
+  echo "==> $DOTFILES_DIR already exists. Fetching latest..."
+  git --git-dir="$DOTFILES_DIR" fetch origin
+  git --git-dir="$DOTFILES_DIR" reset origin/main
+else
+  echo "==> Cloning bare repository..."
+  git clone --bare "$DOTFILES_REPO" "$DOTFILES_DIR"
 fi
-
-# Clone bare repository
-echo "==> Cloning bare repository..."
-git clone --bare "$DOTFILES_REPO" "$DOTFILES_DIR"
 
 # Define dotfiles command
 dotfiles() {
