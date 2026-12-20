@@ -244,6 +244,24 @@ if ! command -v ghq &>/dev/null; then
 fi
 
 # ============================================================
+# crit
+# ============================================================
+if ! command -v crit &>/dev/null; then
+  info "Installing crit..."
+  if CRIT_TAG=$(gh_latest_tag "tomasz-tomczyk/crit"); then
+    if [[ "$ARCH" == "aarch64" ]]; then
+      CRIT_BIN="crit-linux-arm64"
+    else
+      CRIT_BIN="crit-linux-amd64"
+    fi
+    if download "https://github.com/tomasz-tomczyk/crit/releases/download/${CRIT_TAG}/${CRIT_BIN}" "/tmp/crit"; then
+      sudo install /tmp/crit /usr/local/bin
+      rm -f /tmp/crit
+    fi
+  fi
+fi
+
+# ============================================================
 # Docker Engine
 # ============================================================
 if ! command -v docker &>/dev/null; then
@@ -284,6 +302,12 @@ if [ ! -d "$HOME/.nvm" ]; then
   if [[ -n "$NVM_VERSION" ]]; then
     curl -o- "https://raw.githubusercontent.com/nvm-sh/nvm/${NVM_VERSION}/install.sh" | bash
   fi
+fi
+
+# Elixir (Erlang + Elixir)
+if ! command -v elixir &>/dev/null; then
+  info "Installing Erlang and Elixir..."
+  sudo apt install -y erlang-dev erlang-nox elixir
 fi
 
 # Scala (coursier)
