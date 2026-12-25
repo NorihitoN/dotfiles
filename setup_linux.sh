@@ -262,6 +262,25 @@ if ! command -v crit &>/dev/null; then
 fi
 
 # ============================================================
+# tmdview (cargo install — requires Rust)
+# ============================================================
+if ! command -v tmdview &>/dev/null; then
+  info "Installing tmdview..."
+  if command -v cargo &>/dev/null; then
+    cargo install tmdview
+  else
+    warn "Skipping tmdview: cargo not found. Install Rust first."
+  fi
+fi
+
+# ============================================================
+# Ghostty (Linux: build from source or distro package)
+# ============================================================
+if ! command -v ghostty &>/dev/null; then
+  warn "Ghostty is not installed. On Linux, install via your distro's package manager or build from source: https://ghostty.org/docs/install"
+fi
+
+# ============================================================
 # Docker Engine
 # ============================================================
 if ! command -v docker &>/dev/null; then
