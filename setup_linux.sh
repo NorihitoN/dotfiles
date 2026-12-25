@@ -274,6 +274,14 @@ if ! command -v tmdview &>/dev/null; then
 fi
 
 # ============================================================
+# terminal-browser (official install script, Linux x64/arm64)
+# ============================================================
+if ! command -v terminal-browser &>/dev/null; then
+  info "Installing terminal-browser..."
+  curl -fsSL https://terminal-browser.sh/install | bash
+fi
+
+# ============================================================
 # Ghostty (Linux: build from source or distro package)
 # ============================================================
 if ! command -v ghostty &>/dev/null; then
