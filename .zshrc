@@ -259,5 +259,11 @@ if [[ "$(uname)" == "Darwin" ]]; then
 fi
 
 
+# macOS の Unix ソケットはパス長 104 バイトが上限。
+# terminal-browser (tmdview) の agent-browser ソケットが
+# ~/.local/state/... 配下だと超過してリロードが失敗するため短縮する。
+export XDG_RUNTIME_DIR=/tmp
+
 # Machine/work-specific settings (not tracked in dotfiles)
 [ -f ~/.zshrc.local ] && source ~/.zshrc.local
+export PATH="$HOME/.cargo/bin:$PATH"
