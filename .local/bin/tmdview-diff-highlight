@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+# tmdview-diff-highlight: highlight git-changed blocks in a terminal-browser tab
+# Usage: tmdview-diff-highlight <file> [--browser <key>]
+set -euo pipefail
+
+FILE="${1:?usage: tmdview-diff-highlight <file>}"
+BROWSER_FLAG="${2:-}" BROWSER_KEY="${3:-}"
+
+if ! git rev-parse --git-dir &>/dev/null; then
+  exit 0
+fi
+
+REL=$(git ls-files --full-name "$FILE" 2>/dev/null || true)
+if [[ -z "$REL" ]] || ! git show "HEAD:$REL" &>/dev/null 2>&1; then
+  exit 0
+fi
+
+changed_lines=$(git diff --unified=0 HEAD -- "$FILE" 2>/dev/null \
+  | grep '^@@' \
+  | sed -E 's/.*\+([0-9]+)(,([0-9]+))?.*/\1 \3/' \
+  | while read -r start count; do
+      count=${count:-1}
+      for ((i=start; i<start+count; i++)); do echo "$i"; done
+    done | sort -un)
+
+if [[ -z "$changed_lines" ]]; then
+  exit 0
+fi
+
+block_indices=$(python3 -I -c "
+import sys, re
+
+changed = set(int(x) for x in sys.stdin.read().split())
+if not changed:
+    sys.exit(0)
+
+with open(sys.argv[1], 'r') as f:
+    lines = f.readlines()
+
+blocks = []
+in_code = False
+block_start = -1
+for i, line in enumerate(lines, 1):
+    stripped = line.strip()
+    if stripped.startswith('\`\`\`'):
+        if in_code:
+            in_code = False
+            if block_start > 0:
+                blocks.append((block_start, i))
+                block_start = -1
+        else:
+            in_code = True
+            block_start = i
+        continue
+    if in_code:
+        continue
+    if stripped == '':
+        if block_start > 0:
+            blocks.append((block_start, i - 1))
+            block_start = -1
+        continue
+    if block_start < 0:
+        block_start = i
+
+if block_start > 0:
+    blocks.append((block_start, len(lines)))
+
+indices = []
+for idx, (start, end) in enumerate(blocks):
+    for ln in range(start, end + 1):
+        if ln in changed:
+            indices.append(idx)
+            break
+
+print(','.join(str(i) for i in indices))
+" "$FILE" <<< "$changed_lines")
+
+if [[ -z "$block_indices" ]]; then
+  exit 0
+fi
+
+JS=$(cat <<JSEOF
+(() => {
+  const style = document.getElementById('tmdview-diff-style');
+  if (style) style.remove();
+  const s = document.createElement('style');
+  s.id = 'tmdview-diff-style';
+  s.textContent = \`
+    .tmdview-diff-changed {
+      border-left: 3px solid #28a745 !important;
+      padding-left: 8px !important;
+      background: rgba(40, 167, 69, 0.06) !important;
+    }
+    @media (prefers-color-scheme: dark) {
+      .tmdview-diff-changed {
+        background: rgba(40, 167, 69, 0.1) !important;
+      }
+    }
+  \`;
+  document.head.appendChild(s);
+  document.querySelectorAll('.tmdview-diff-changed').forEach(el => el.classList.remove('tmdview-diff-changed'));
+  const main = document.querySelector('main');
+  if (!main) return;
+  const blocks = Array.from(main.children);
+  const indices = [${block_indices}];
+  indices.forEach(i => { if (blocks[i]) blocks[i].classList.add('tmdview-diff-changed'); });
+})();
+JSEOF
+)
+
+if [[ "$BROWSER_FLAG" == "--browser" && -n "$BROWSER_KEY" ]]; then
+  terminal-browser action --browser "$BROWSER_KEY" -- eval "$JS" 2>/dev/null || true
+else
+  terminal-browser action -- eval "$JS" 2>/dev/null || true
+fi
